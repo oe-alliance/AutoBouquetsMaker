@@ -243,8 +243,8 @@ class Providers():
 									elif node2.attributes.item(i).name == "order":
 										configuration["order"] = self.encodeNODE(node2.attributes.item(i).value)
 									elif node2.attributes.item(i).name == "bouquet_file":
-										# skyde protocol: filename inside the Sky Q NDS-ARCHIVE
-										configuration["bouquet_file"] = self.encodeNODE(node2.attributes.item(i).value)
+										# skyde: comma-separated list of candidate filenames
+										configuration["bouquet_file"] = [n.strip() for n in self.encodeNODE(node2.attributes.item(i).value).split(",") if n.strip()]
 
 								node2.normalize()
 								if len(node2.childNodes) == 1 and node2.childNodes[0].nodeType == node2.TEXT_NODE:
