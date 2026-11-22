@@ -5,16 +5,16 @@
 	<protocol>lcn</protocol>
 	<transponder
 		orbital_position="192"
-		frequency="11464000"
-		symbol_rate="22000000"
+		frequency="12344000"
+		symbol_rate="27500000"
 		polarization="0"
-		fec_inner="2"
+		fec_inner="9"
 		inversion="2"
 		system="1"
-		modulation="2"
+		modulation="1"
 		roll_off="0"
 		pilot="2"
-		tsid="1017"
+		tsid="1097"
 		onid="1"
 	/>
 	<sections>
@@ -22,8 +22,8 @@
 	</sections>
 	<servicehacks>
 <![CDATA[
-# Skip non-HD+ encrypted services.
-if service["service_name"][-11:] == " HD Austria":
+# Skip test services.
+if service["service_name"] == ".":
 	skip.skip = True
 ]]>
 	</servicehacks>
