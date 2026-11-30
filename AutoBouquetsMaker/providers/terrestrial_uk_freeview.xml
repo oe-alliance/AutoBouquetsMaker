@@ -24,7 +24,7 @@
 		<configuration key="chesterfield_______" frequency="514000000">Chesterfield</configuration>
 		<configuration key="craigkelly_________" frequency="522000000">Craigkelly</configuration>
 		<configuration key="crystal_palace_____" frequency="490000000">Crystal Palace</configuration>
-		<configuration key="darvel_____________" frequency="482000000">Darvel</configuration>
+		<configuration key="darvel_____________" frequency="482000000">Darvel</configuration> <!-- KA16 9LS -->
 		<configuration key="divis______________" frequency="522000000">Divis</configuration>
 		<configuration key="douglas_iom________" frequency="730000000">Douglas_IOM</configuration>
 		<configuration key="dover______________" frequency="706000000">Dover</configuration>
@@ -139,6 +139,7 @@
 		<customtransponder key="darvel_____________" frequency="482000000" transport_stream_id="107c" system="0"/>
 		<customtransponder key="darvel_____________" frequency="506000000" transport_stream_id="2011" system="0"/>
 		<customtransponder key="darvel_____________" frequency="530000000" transport_stream_id="40bc" system="1"/>
+		<customtransponder key="darvel_____________" frequency="554000000" transport_stream_id="8015" system="0"/>
 		<customtransponder key="darvel_____________" frequency="562000000" transport_stream_id="3005" system="0"/>
 		<customtransponder key="darvel_____________" frequency="578000000" transport_stream_id="5040" system="0"/>
 		<customtransponder key="darvel_____________" frequency="586000000" transport_stream_id="6040" system="0"/>
