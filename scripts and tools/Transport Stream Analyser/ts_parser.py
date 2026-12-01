@@ -3,7 +3,13 @@
 DVB Transport Stream Parser
 Extracts NIT, SDT and BAT tables from a raw .ts recording.
 
-Usage: python3 ts_parser.py <file.ts>
+Usage: python3 ts_parser.py <file.ts> [output.txt]
+
+Input:  a bare file name is looked for in the current directory first,
+        then in the directory the script is in. A full path is used as given.
+Output: written to <file>_nit.txt next to the input file, unless an output
+        path is given as the second argument. A bare output name is written
+        next to the input file. The output is also shown on screen.
 
 Outputs:
   - Network Information Table (NIT) - transponder list and network descriptors
@@ -11,6 +17,7 @@ Outputs:
   - Bouquet Association Table (BAT) - bouquet names and LCN assignments
 """
 
+import os
 import sys
 import struct
 from collections import defaultdict
@@ -284,12 +291,61 @@ def parse_bat(data):
         offset += ts_desc_length
 
 
+class Tee:
+    """Write everything to the screen and to a file."""
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, text):
+        for st in self.streams:
+            st.write(text)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
+def find_input(name):
+    """Full/relative path as given if it exists, else the script's directory."""
+    if os.path.isfile(name):
+        return os.path.abspath(name)
+    if not os.path.isabs(name):
+        alt = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+        if os.path.isfile(alt):
+            return alt
+    return None
+
+
 def main():
     if len(sys.argv) < 2:
-        print(f"Usage: {sys.argv[0]} <file.ts>")
+        print(f"Usage: {sys.argv[0]} <file.ts> [output.txt]")
         sys.exit(1)
 
-    filename = sys.argv[1]
+    filename = find_input(sys.argv[1])
+    if not filename:
+        print(f"Cannot find '{sys.argv[1]}' in the current directory "
+              f"({os.getcwd()}) or the script directory.")
+        sys.exit(1)
+
+    in_dir = os.path.dirname(filename)
+    if len(sys.argv) > 2:
+        out = sys.argv[2]
+        if not os.path.isabs(out) and os.sep not in out:
+            out = os.path.join(in_dir, out)
+    else:
+        out = os.path.splitext(filename)[0] + "_nit.txt"
+
+    screen = sys.stdout
+    with open(out, "w") as outfile:
+        sys.stdout = Tee(screen, outfile)
+        try:
+            run(filename)
+        finally:
+            sys.stdout = screen
+    print(f"\nOutput saved to {out}")
+
+
+def run(filename):
     print(f"Parsing {filename}...")
     tables = parse_ts_file(filename)
 
