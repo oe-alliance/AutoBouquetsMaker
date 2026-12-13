@@ -74,10 +74,10 @@
 		<configuration key="waltham____________" frequency="698000000">Waltham</configuration>
 		<configuration key="wenvoe_____________" frequency="634200000">Wenvoe</configuration>
 		<configuration key="whitehawk_hill_____" frequency="785800000">Whitehawk Hill</configuration>
-		<configuration key="winter_hill________" frequency="602000000">Winter Hill</configuration>
-		<configuration key="winter_hill_lancs__" frequency="602000000">Winter Hill (Lancashire)</configuration>
-		<configuration key="winter_hill_liver__" frequency="602000000">Winter Hill (Liverpool)</configuration>
-		<configuration key="winter_hill_manch__" frequency="602000000">Winter Hill (Manchester)</configuration>
+		<configuration key="winter_hill________" frequency="562000000">Winter Hill</configuration> <!-- BL6 6SL -->
+		<configuration key="winter_hill_lancs__" frequency="562000000">Winter Hill (Lancashire)</configuration>
+		<configuration key="winter_hill_liver__" frequency="562000000">Winter Hill (Liverpool)</configuration>
+		<configuration key="winter_hill_manch__" frequency="562000000">Winter Hill (Manchester)</configuration>
 	</dvbtconfigs>
 
 	<!-- Custom transponders are ONLY needed for HD muxes and for areas where tuning issues occur after running ABM -->
