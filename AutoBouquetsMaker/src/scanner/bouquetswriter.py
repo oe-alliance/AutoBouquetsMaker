@@ -34,6 +34,7 @@ charsets = {
 class BouquetsWriter():
 
 	ABM_BOUQUET_PREFIX = "userbouquet.abm."
+	ABM_SUBBOUQUET_PREFIX = "subbouquet.abm."
 
 	def writeLamedb(self, path, transponders):
 		print("[ABM-BouquetsWriter] Writing lamedb...", file=log)
@@ -435,6 +436,7 @@ class BouquetsWriter():
 		bouquetsToKeep2["radio"] = []
 
 		customfilenames = []
+		keepSubbouquets = set()  # subbouquet files of the providers with sub-bouquets in this index
 		display_empty_bouquet = ['userbouquet.favourites.tv', 'userbouquet.favourites.radio', 'userbouquet.LastScanned.tv']
 
 		if 'userbouquet.LastScanned.tv' not in bouquetsToKeep["tv"] and config.autobouquetsmaker.keepallbouquets.getValue():
@@ -461,11 +463,9 @@ class BouquetsWriter():
 			if config.autobouquetsmaker.markersinindex.value and provider_configs[section_identifier].isMakeAnyBouquet():
 				bouquets_tv_list.append(self.styledBouquetMarker(providers[section_identifier]["name"], "index"))
 
+			entries = []  # the provider's own TV bouquets: (visible, filename)
 			if provider_configs[section_identifier].isMakeNormalMain() or provider_configs[section_identifier].isMakeHDMain() or provider_configs[section_identifier].isMakeFTAHDMain():
-				if self.containServices(path, "%s%s.main.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier)):
-					bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.main.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier))
-				else:
-					bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.main.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier))
+				entries.append((self.containServices(path, "%s%s.main.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier)), "%s%s.main.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier)))
 				bouquetsToKeep2["tv"].append("%s%s.main.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier))
 			elif provider_configs[section_identifier].isMakeCustomMain() and config.autobouquetsmaker.placement.getValue() == 'top':
 				customfilename = provider_configs[section_identifier].getCustomFilename()
@@ -478,10 +478,8 @@ class BouquetsWriter():
 
 			if provider_configs[section_identifier].isMakeSections():
 				for section_number in sorted(list(sections.keys())):
-					if (section_identifier in bouquets_to_hide and section_number in bouquets_to_hide[section_identifier]) or not self.containServicesLines(path, "%s%s.%d.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number)):
-						bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%d.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number))
-					else:
-						bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%d.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number))
+					hidden = (section_identifier in bouquets_to_hide and section_number in bouquets_to_hide[section_identifier]) or not self.containServicesLines(path, "%s%s.%d.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number))
+					entries.append((not hidden, "%s%s.%d.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number)))
 					bouquetsToKeep2["tv"].append("%s%s.%d.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_number))
 
 			if provider_configs[section_identifier].isMakeNormalMain() or \
@@ -489,32 +487,33 @@ class BouquetsWriter():
 				provider_configs[section_identifier].isMakeFTAHDMain() or \
 				provider_configs[section_identifier].isMakeSections() or \
 				provider_configs[section_identifier].isMakeCustomMain():
-				bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.separator.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier))
+				entries.append((False, "%s%s.separator.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier)))
 				bouquetsToKeep2["tv"].append("%s%s.separator.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier))
 
 			if provider_configs[section_identifier].isMakeHD():
 				section_type = "hd"
-				if self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)):
-					bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
-				else:
-					bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
+				entries.append((self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)), "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)))
 				bouquetsToKeep2["tv"].append("%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
 
 			if provider_configs[section_identifier].isMakeFTAHD():
 				section_type = "ftahd"
-				if self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)):
-					bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
-				else:
-					bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
+				entries.append((self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)), "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)))
 				bouquetsToKeep2["tv"].append("%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
 
 			if provider_configs[section_identifier].isMakeFTA():
 				section_type = "fta"
-				if self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)):
-					bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
-				else:
-					bouquets_tv_list.append("#SERVICE 1:519:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s%s.%s.tv\" ORDER BY bouquet\n" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
+				entries.append((self.containServicesLines(path, "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)), "%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type)))
 				bouquetsToKeep2["tv"].append("%s%s.%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier, section_type))
+
+			if provider_configs[section_identifier].isSubbouquets() and len([x for x in entries if x[0]]) > 1:
+				parent = self.buildProviderSubbouquets(path, section_identifier, providers[section_identifier]["name"], entries)
+				if parent:
+					bouquets_tv_list.append("#SERVICE 1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s\" ORDER BY bouquet\n" % parent)
+					bouquetsToKeep2["tv"].append(parent)
+					keepSubbouquets.update(self.subbouquetName(filename) for visible, filename in entries)
+					entries = []
+			for visible, filename in entries:
+				bouquets_tv_list.append("#SERVICE 1:%d:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s\" ORDER BY bouquet\n" % (7 if visible else 519, filename))
 
 			containsLines = self.containServicesLines(path, "%s%s.main.radio" % (self.ABM_BOUQUET_PREFIX, section_identifier))
 			if config.autobouquetsmaker.markersinindex.value and containsLines:
@@ -549,7 +548,7 @@ class BouquetsWriter():
 
 		for bouquet_type in ["tv", "radio"]:
 			for filename in currentBouquets[bouquet_type]:
-				if filename[:len(self.ABM_BOUQUET_PREFIX)] != self.ABM_BOUQUET_PREFIX or filename in bouquetsToKeep2[bouquet_type]:
+				if filename[:len(self.ABM_BOUQUET_PREFIX)] != self.ABM_BOUQUET_PREFIX or filename in bouquetsToKeep2[bouquet_type] or not os.path.isfile(path + "/" + filename):
 					continue
 
 				try:
@@ -557,7 +556,38 @@ class BouquetsWriter():
 				except Exception as e:
 					print("[ABM-BouquetsWriter] Cannot delete %s: %s" % (filename, e), file=log)
 					continue
+		for filename in os.listdir(path):
+			if filename.startswith(self.ABM_SUBBOUQUET_PREFIX) and filename not in keepSubbouquets:
+				try:
+					os.remove(path + "/" + filename)
+				except Exception as e:
+					print("[ABM-BouquetsWriter] Cannot delete %s: %s" % (filename, e), file=log)
 		print("[ABM-BouquetsWriter] Done", file=log)
+
+	def subbouquetName(self, filename):
+		return self.ABM_SUBBOUQUET_PREFIX + filename[len(self.ABM_BOUQUET_PREFIX):]
+
+	# Sub-bouquets for a provider: its bouquets become subbouquets of userbouquet.abm.<provider>.tv, in the same order and
+	# with the same hidden ones, so the channel numbers stay the same. They are renamed to subbouquet.abm.*: enigma2 would
+	# take a userbouquet that is not in bouquets.tv for an unlinked one and add it to the index again, or rename it to .del.
+	def buildProviderSubbouquets(self, path, section_identifier, name, entries):
+		parent = "%s%s.tv" % (self.ABM_BOUQUET_PREFIX, section_identifier)
+		lines = ["#NAME %s\n" % name]
+		try:
+			for visible, filename in entries:
+				subbouquet = self.subbouquetName(filename)
+				if os.path.isfile(path + "/" + filename):
+					os.rename(path + "/" + filename, path + "/" + subbouquet)
+				lines.append("#SERVICE 1:%d:1:0:0:0:0:0:0:0:FROM BOUQUET \"%s\" ORDER BY bouquet\n" % (7 if visible else 519, subbouquet))
+			with open(path + "/" + parent, "w") as f:
+				f.write("".join(lines))
+		except Exception as e:
+			print("[ABM-BouquetsWriter] Cannot make the sub-bouquets for %s: %s" % (section_identifier, e), file=log)
+			for visible, filename in entries:  # put back what was moved, the provider is written without sub-bouquets
+				if os.path.isfile(path + "/" + self.subbouquetName(filename)):
+					os.rename(path + "/" + self.subbouquetName(filename), path + "/" + filename)
+			return None
+		return parent
 
 	def buildLastScannedBouquet(self, path, services):
 		last_scanned_bouquet_list = ["#NAME " + _("Last Scanned") + "\n"]

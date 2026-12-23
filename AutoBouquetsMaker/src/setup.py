@@ -73,6 +73,7 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 		self.providers_makehd = {}
 		self.providers_makefta = {}
 		self.providers_makeftahd = {}
+		self.providers_subbouquets = {}
 		self.providers_FTA_only = {}
 		self.providers_custom_list = {}
 		self.providers_extraservices = {}
@@ -160,6 +161,7 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 			self.providers_makehd[provider] = None
 			self.providers_makefta[provider] = None
 			self.providers_makeftahd[provider] = None
+			self.providers_subbouquets[provider] = None
 			self.providers_custom_list[provider] = None
 			self.providers_extraservices[provider] = None
 
@@ -232,6 +234,9 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 				if provider in providers_tmp_configs and providers_tmp_configs[provider].isMakeNormalMain():
 					makemain_default = "yes"
 				self.providers_makemain[provider] = ConfigSelection(default=makemain_default, choices=[("yes", _("yes")), ("no", _("no"))])
+
+			if custom_bouquets_exists:  # more than one bouquet is possible
+				self.providers_subbouquets[provider] = ConfigYesNo(default=(provider in providers_tmp_configs and providers_tmp_configs[provider].isSubbouquets()))
 
 			if self.providers[provider]["custom_list"]:
 				self.providers_custom_list[provider] = ConfigYesNo(default=(provider in providers_tmp_configs and providers_tmp_configs[provider].isCustomList()))
@@ -324,6 +329,9 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 				):
 					setupList.append(getConfigListEntry(indent + _("Swap channels"), self.providers_swapchannels[provider], _("This option will swap SD versions of channels with HD versions. (eg BBC One SD with BBC One HD, Channel Four SD with with Channel Four HD)")))
 		
+				if self.isSubbouquetsPossible(provider):
+					setupList.append(getConfigListEntry(indent + _("Create sub-bouquets"), self.providers_subbouquets[provider], _("When this provider has more than one TV bouquet, put them as sub-bouquets in one bouquet named after the provider, instead of directly in the bouquet list. The channel numbers stay the same.")))
+
 				if self.providers_custom_list[provider]:
 					setupList.append(getConfigListEntry(indent + _("Custom mode"), self.providers_custom_list[provider], _("Enable custom mode to apply provider-specific channel adjustments such as adding, removing or renaming channels.")))
 		
@@ -341,6 +349,19 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 				self.providers_order.remove(provider)
 
 		self["config"].list = setupList
+
+	def isSubbouquetsPossible(self, provider):  # the current choices make more than one bouquet, under the same conditions as in saveAll
+		if not self.providers_subbouquets[provider]:
+			return False
+		makemain = self.providers_makemain[provider]
+		bouquets = [
+			makemain is None or makemain.value in ("yes", "hd", "ftahd"),  # not "custom": that is a bouquet of the user
+			self.providers_makesections[provider] and self.providers_makesections[provider].value,
+			self.providers_makehd[provider] and self.providers_makehd[provider].value and (makemain is None or makemain.value != "hd"),
+			self.providers_makefta[provider] and self.providers_makefta[provider].value and not self.providers_FTA_only[provider].value,
+			self.providers_makeftahd[provider] and self.providers_makeftahd[provider].value and (makemain is None or makemain.value != "ftahd") and not self.providers_FTA_only[provider].value,
+		]
+		return len([x for x in bouquets if x]) > 1
 
 	def changedEntry(self):
 		current = self["config"].getCurrent()
@@ -398,6 +419,9 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 
 				if self.providers_custom_list[provider] and self.providers_custom_list[provider].value:
 					provider_config.setCustomList()
+
+				if self.isSubbouquetsPossible(provider) and self.providers_subbouquets[provider].value:
+					provider_config.setSubbouquets()
 
 				config_string += provider_config.serialize()
 

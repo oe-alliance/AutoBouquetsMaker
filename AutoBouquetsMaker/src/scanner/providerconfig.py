@@ -77,55 +77,55 @@ class ProviderConfig():
 		return (self.flags & 0x20) == 0x20
 
 	def setMakeNormalMain(self):
-		self.flags = (self.flags & 0x1bc) | 0x01
+		self.flags = (self.flags & 0x3bc) | 0x01
 
 	def setMakeCustomMain(self):
-		self.flags = (self.flags & 0x1bc) | 0x02
+		self.flags = (self.flags & 0x3bc) | 0x02
 
 	def setMakeHDMain(self):
-		self.flags = (self.flags & 0x1bc) | 0x03
+		self.flags = (self.flags & 0x3bc) | 0x03
 
 	def setMakeFTAHDMain(self):
-		self.flags = (self.flags & 0x1bc) | 0x40
+		self.flags = (self.flags & 0x3bc) | 0x40
 
 	def unsetMakeMain(self):
-		self.flags &= 0x1bc
+		self.flags &= 0x3bc
 
 	def unsetMakeFTAMain(self):
-		self.flags &= 0x1bc
+		self.flags &= 0x3bc
 
 	def unsetMakeFTAHDMain(self):
-		self.flags &= 0x1bc
+		self.flags &= 0x3bc
 
 	def setMakeSections(self):
 		self.flags |= 0x04
 
 	def unsetMakeSections(self):
-		self.flags &= 0x1fb
+		self.flags &= 0x3fb
 
 	def setMakeHD(self):
 		self.flags |= 0x08
 
 	def unsetMakeHD(self):
-		self.flags &= 0x1f7
+		self.flags &= 0x3f7
 
 	def setMakeFTA(self):
 		self.flags |= 0x10
 
 	def unsetMakeFTA(self):
-		self.flags &= 0x1ef
+		self.flags &= 0x3ef
 
 	def setMakeFTAHD(self):
 		self.flags |= 0x80
 
 	def unsetMakeFTAHD(self):
-		self.flags &= 0x17f
+		self.flags &= 0x37f
 
 	def setSwapChannels(self):
 		self.flags |= 0x20
 
 	def unsetSwapChannels(self):
-		self.flags &= 0x1df
+		self.flags &= 0x3df
 
 	def setCustomList(self):
 		self.flags |= 0x100
@@ -134,7 +134,16 @@ class ProviderConfig():
 		return (self.flags & 0x100) == 0x100
 
 	def unsetCustomList(self):
-		self.flags &= 0xff
+		self.flags &= 0x2ff
+
+	def setSubbouquets(self):
+		self.flags |= 0x200
+
+	def isSubbouquets(self):
+		return (self.flags & 0x200) == 0x200
+
+	def unsetSubbouquets(self):
+		self.flags &= 0x1ff
 
 	def unsetAllFlags(self):
 		self.flags = 0x00
