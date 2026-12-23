@@ -353,10 +353,11 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 	def isSubbouquetsPossible(self, provider):  # the current choices make more than one bouquet, under the same conditions as in saveAll
 		if not self.providers_subbouquets[provider]:
 			return False
+		if self.providers_makesections[provider] and self.providers_makesections[provider].value:  # one bouquet per section, and this option is only there with more than one section
+			return True
 		makemain = self.providers_makemain[provider]
 		bouquets = [
 			makemain is None or makemain.value in ("yes", "hd", "ftahd"),  # not "custom": that is a bouquet of the user
-			self.providers_makesections[provider] and self.providers_makesections[provider].value,
 			self.providers_makehd[provider] and self.providers_makehd[provider].value and (makemain is None or makemain.value != "hd"),
 			self.providers_makefta[provider] and self.providers_makefta[provider].value and not self.providers_FTA_only[provider].value,
 			self.providers_makeftahd[provider] and self.providers_makeftahd[provider].value and (makemain is None or makemain.value != "ftahd") and not self.providers_FTA_only[provider].value,
