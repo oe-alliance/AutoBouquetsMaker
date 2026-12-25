@@ -9,17 +9,14 @@ from Components.config import config
 from Tools.Directories import resolveFilename, SCOPE_CONFIG
 from .dvbscanner import DvbScanner
 from .providers import Providers
-import six
-from six.moves.urllib.parse import quote
+from urllib.parse import quote
 
 
 class Tools():
 	SERVICEREF_ALLOWED_TYPES = [1, 4097, 5001, 5002]
 
 	def encodeNODE(self, data):
-		if six.PY2:
-			return data.encode("utf-8")
-		return six.ensure_str(data, encoding='utf-8', errors='ignore')
+		return data
 
 	def parseXML(self, filename):
 		try:
@@ -56,15 +53,14 @@ class Tools():
 			xml_out_list.append("<custom>\n\t<include>yes</include>\n\t<lcnlist>\n")
 			numbers = sorted(list(services[type].keys()))
 			for number in numbers:
-				if six.PY2:
-					servicename = unicode(services[type][number]["service_name"], errors='ignore')  # noqa: F821
-				else:
-					servicename = six.ensure_text(services[type][number]["service_name"], encoding='utf-8', errors='ignore')
+				servicename = services[type][number]["service_name"]
+				if isinstance(servicename, bytes):
+					servicename = servicename.decode('utf-8', 'ignore')
 				# Strip DVB control bytes from the description so generated EXAMPLE
 				# CustomLCN files show clean readable names. Covers both the C0 range
 				# (charset indicators like 0x05) and the C1 range (DVB emphasis
 				# 0x86 / 0x87, which Sky DE wraps around channel-name fragments
-				# and which six.ensure_text has already decoded to U+0086 / U+0087).
+				# and which are already decoded to U+0086 / U+0087).
 				servicename = re.sub(r"[\x00-\x1f\x7f-\x9f]", "", servicename)
 				service_id = services[type][number]["service_id"]
 				channel_id = ("channelid=\"%d\" " % services[type][number]["channel_id"]) if "channel_id" in services[type][number] else ""
@@ -288,10 +284,7 @@ class Tools():
 							customtransponder["plpid"] = 0
 							for i in list(range(0, node2.attributes.length)):
 								if node2.attributes.item(i).name == "key":
-									if six.PY3:
-										customtransponder["key"] = six.ensure_str(node2.attributes.item(i).value)
-									else:
-										customtransponder["key"] = self.encodeNODE(node2.attributes.item(i).value)
+									customtransponder["key"] = node2.attributes.item(i).value
 								elif node2.attributes.item(i).name == "transport_stream_id":
 									customtransponder["transport_stream_id"] = int(node2.attributes.item(i).value, 16)
 								elif node2.attributes.item(i).name == "frequency":

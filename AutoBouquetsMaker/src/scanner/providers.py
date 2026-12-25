@@ -3,7 +3,6 @@ from __future__ import print_function
 from .. import log
 import os
 import xml.dom.minidom
-import six
 from time import mktime
 from datetime import datetime
 try:
@@ -23,9 +22,7 @@ class Providers():
 	USER_PROVIDERS_DIR = os.path.realpath(resolveFilename(SCOPE_CONFIG)) + "/AutoBouquetsMaker/providers"
 
 	def encodeNODE(self, data):
-		if six.PY2:
-			return data.encode("utf-8")
-		return six.ensure_str(data, encoding='utf-8', errors='ignore')
+		return data
 
 	def parseXML(self, filename):
 		try:
