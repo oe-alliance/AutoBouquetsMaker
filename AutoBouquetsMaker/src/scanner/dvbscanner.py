@@ -49,9 +49,16 @@ def _skyq_parse_archive(data, magic_off, archive_base):
 	return entries
 
 
+def _skyq_shape(name):
+	return tuple(re.findall(r'[a-zA-Z]+|\d+', name))
+
+
 def skyq_extract_bouquet_file(archive_data, bouquet_file):
-	"""Locate a given '.txt' filename inside the Sky Q NDS-ARCHIVE blob.
+	"""Locate a filename inside the Sky Q NDS-ARCHIVE blob.
+	bouquet_file: str, or list of candidate names tried in order.
 	Raises KeyError listing the available channel-list files on miss."""
+	candidates = [bouquet_file] if isinstance(bouquet_file, str) else list(bouquet_file)
+
 	magic_positions = [m.start() for m in re.finditer(_SKYQ_NDS_MAGIC, archive_data)]
 	if len(magic_positions) < 2:
 		raise RuntimeError("Malformed NDS-ARCHIVE: expected at least 2 magics, got %d" % len(magic_positions))
@@ -67,11 +74,20 @@ def skyq_extract_bouquet_file(archive_data, bouquet_file):
 	if nested_magic < 0:
 		raise RuntimeError("Nested NDS-ARCHIVE magic not found")
 	inner = _skyq_parse_archive(nested, nested_magic, archive_base=nested_magic - 6)
-	for name, body in inner:
-		if name == bouquet_file:
-			return body
-	available = sorted(n for n, _ in inner if "channels-" in n and not n.endswith(".headers"))
-	raise KeyError("bouquet_file %r not in archive; available: %s" % (bouquet_file, available))
+	entries = dict(inner)
+
+	for name in candidates:
+		if name in entries:
+			return entries[name]
+
+	channel_files = [n for n in entries if "channels-" in n and not n.endswith(".headers")]
+	for name in candidates:
+		matches = [n for n in channel_files if _skyq_shape(n) == _skyq_shape(name)]
+		if len(matches) == 1:
+			print("[ABM-DvbScanner] bouquet_file %r not found, using %r" % (name, matches[0]), file=log)
+			return entries[matches[0]]
+
+	raise KeyError("bouquet_file %r not in archive; available: %s" % (candidates[0], sorted(channel_files)))
 
 
 def skyq_parse_channel_list(body):
