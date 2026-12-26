@@ -6,7 +6,7 @@
 
 import sys
 import threading
-from six import StringIO
+from io import StringIO
 
 logfile = StringIO()
 # Need to make our operations thread-safe.

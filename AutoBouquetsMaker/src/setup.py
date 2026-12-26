@@ -18,9 +18,7 @@ from enigma import eTimer
 from .skin_templates import skin_setup
 from .scanner.manager import Manager
 from .scanner.providerconfig import ProviderConfig
-import six
-if six.PY3:
-	import unicodedata
+import unicodedata
 
 
 class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
@@ -245,7 +243,7 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 			bouquets = self.providers[provider]["bouquets"]
 			for bouquet in list(bouquets.keys()):
 				arealist.append((bouquet, self.providers[provider]["bouquets"][bouquet]["name"]))
-			arealist.sort(key=lambda x: unicodedata.normalize('NFKD', x[1].upper()).encode('ascii', 'ignore').decode('utf-8') if six.PY3 else x[1])
+			arealist.sort(key=lambda x: unicodedata.normalize('NFKD', x[1].upper()).encode('ascii', 'ignore').decode('utf-8'))
 			if len(self.providers[provider]["bouquets"]) > 0:  # provider has area list
 				default_area = None
 				if provider in providers_tmp_configs:
@@ -271,9 +269,7 @@ class AutoBouquetsMaker_ProvidersSetup(ConfigListScreen, Screen):
 		temp = []
 		for provider in list(providers.keys()):
 			temp.append((provider, providers[provider]["name"]))
-		if six.PY2:
-			return [i[0] for i in sorted(temp, key=lambda p: p[1].lower().decode('ascii', 'ignore'))]
-		return [i[0] for i in sorted(temp, key=lambda p: six.ensure_binary(p[1]).lower().decode('ascii', 'ignore'))]
+		return [i[0] for i in sorted(temp, key=lambda p: p[1].encode('utf-8').lower().decode('ascii', 'ignore'))]
 
 	def createSetup(self):
 		self.editListEntry = None

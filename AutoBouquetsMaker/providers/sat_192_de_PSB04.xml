@@ -29,7 +29,6 @@ try:
 	is_assigned
 except:
 	is_assigned = True
-	import six
 	
 	# Where HD is available remove SD channels
 	duplicates = []
@@ -40,11 +39,6 @@ except:
 			
 if service['service_name'] in duplicates:
 	skip.skip = True
-
-if six.PY2:
-	service['service_name'] = service['service_name'].decode('utf_8', 'ignore').encode('ASCII', 'ignore')
-else:
-	service['service_name'] = six.ensure_text(six.ensure_str(service["service_name"], encoding='utf_8'), encoding='ASCII', errors='ignore')
 
 if 'provider_name' in service and service['provider_name'] == 'SKY':
 	skip.skip = True

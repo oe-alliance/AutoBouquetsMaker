@@ -31,7 +31,7 @@ jobs:
 
       - name: Install python packages
         run: |
-          pip3 install six flake8
+          pip3 install flake8
 
       - name: Build AutoBouquetsMaker, gcc-${{ matrix.gcc }}, python ${{ matrix.python }}
         env:

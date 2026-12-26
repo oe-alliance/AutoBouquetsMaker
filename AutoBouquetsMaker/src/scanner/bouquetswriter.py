@@ -13,7 +13,6 @@ from .dvbscanner import DvbScanner
 import os
 import codecs
 import re
-import six
 
 from enigma import eDVBFrontendParametersSatellite
 
@@ -148,19 +147,15 @@ class BouquetsWriter():
 					service["flags"],
 					":%x" % service["ATSC_source_id"] if "ATSC_source_id" in service else ""))
 
-				control_chars = ''.join(list(map(six.unichr, list(range(0, 32)) + list(range(127, 160)))))
+				control_chars = ''.join(list(map(chr, list(range(0, 32)) + list(range(127, 160)))))
 				control_char_re = re.compile('[%s]' % re.escape(control_chars))
 				if 'provider_name' in list(service.keys()):
-					if six.PY2:
-						service_name = control_char_re.sub('', service["service_name"]).decode('latin-1').encode("utf8")
-						provider_name = control_char_re.sub('', service["provider_name"]).decode('latin-1').encode("utf8")
-					else:
-						service_name = control_char_re.sub('', service["service_name"])
-						if "service_name_encoding" in service and service["service_name_encoding"] in charsets:
-							service_name = service_name.encode("iso-8859-1").decode(charsets[service["service_name_encoding"]])
-						provider_name = control_char_re.sub('', service["provider_name"])
-						if "provider_name_encoding" in service and service["provider_name_encoding"] in charsets:
-							provider_name = provider_name.encode("iso-8859-1").decode(charsets[service["provider_name_encoding"]])
+					service_name = control_char_re.sub('', service["service_name"])
+					if "service_name_encoding" in service and service["service_name_encoding"] in charsets:
+						service_name = service_name.encode("iso-8859-1").decode(charsets[service["service_name_encoding"]])
+					provider_name = control_char_re.sub('', service["provider_name"])
+					if "provider_name_encoding" in service and service["provider_name_encoding"] in charsets:
+						provider_name = provider_name.encode("iso-8859-1").decode(charsets[service["provider_name_encoding"]])
 				else:
 					service_name = service["service_name"]
 
@@ -300,19 +295,15 @@ class BouquetsWriter():
 					service["flags"],
 					":%x" % service["ATSC_source_id"] if "ATSC_source_id" in service else ":0"))
 
-				control_chars = ''.join(list(map(six.unichr, list(range(0, 32)) + list(range(127, 160)))))
+				control_chars = ''.join(list(map(chr, list(range(0, 32)) + list(range(127, 160)))))
 				control_char_re = re.compile('[%s]' % re.escape(control_chars))
 				if 'provider_name' in list(service.keys()):
-					if six.PY2:
-						service_name = control_char_re.sub('', service["service_name"]).decode('latin1').encode("utf8")
-						provider_name = control_char_re.sub('', service["provider_name"]).decode('latin1').encode("utf8")
-					else:
-						service_name = control_char_re.sub('', service["service_name"])
-						if "service_name_encoding" in service and service["service_name_encoding"] in charsets:
-							service_name = service_name.encode("iso-8859-1").decode(charsets[service["service_name_encoding"]])
-						provider_name = control_char_re.sub('', service["provider_name"])
-						if "provider_name_encoding" in service and service["provider_name_encoding"] in charsets:
-							provider_name = provider_name.encode("iso-8859-1").decode(charsets[service["provider_name_encoding"]])
+					service_name = control_char_re.sub('', service["service_name"])
+					if "service_name_encoding" in service and service["service_name_encoding"] in charsets:
+						service_name = service_name.encode("iso-8859-1").decode(charsets[service["service_name_encoding"]])
+					provider_name = control_char_re.sub('', service["provider_name"])
+					if "provider_name_encoding" in service and service["provider_name_encoding"] in charsets:
+						provider_name = provider_name.encode("iso-8859-1").decode(charsets[service["provider_name_encoding"]])
 				else:
 					service_name = service["service_name"]
 
@@ -1013,21 +1004,9 @@ class BouquetsWriter():
 		return "#SERVICE 1:320:0:0:0:0:0:0:0:0:\n"
 
 	def utf8_convert(self, text):
-		if six.PY2:
-			for encoding in ["utf8","latin-1"]:
-				try:
-					text.decode(encoding=encoding)
-				except UnicodeDecodeError:
-					encoding = None
-				else:
-					break
-			if encoding == "utf8":
-				return text
-			if encoding is None:
-				encoding = "utf8"
-			return text.decode(encoding, errors="ignore").encode("utf8")
-		else:
-			return six.ensure_str(text, encoding='utf-8', errors='strict')
+		if isinstance(text, bytes):
+			return text.decode('utf-8')
+		return text
 
 	def styledBouquetMarker(self, text, caller="bouquets"):
 		if caller == "index":
